@@ -48,6 +48,7 @@ slightly simpler surface.
 - [Multi-host configuration](#multi-host-configuration)
 - [Samples](#samples)
 - [Compatibility matrix](#compatibility-matrix)
+- [Migrating to 10.0.0](#migrating-to-1000)
 - [Migrating to 9.0.0](#migrating-to-900)
 - [References](#references)
 - [License](#license)
@@ -61,7 +62,7 @@ slightly simpler surface.
 - Optional automatic exchange declaration.
 - TLS / SSL support, multi-host clusters, dynamic routing keys, custom message properties.
 - Pluggable failure sinks for fan-out on emit errors.
-- Targets `netstandard2.0`, `net8.0`, and `net10.0`.
+- Targets `netstandard2.0`, `net10.0`, and `net11.0`.
 
 ## Installation
 
@@ -384,6 +385,21 @@ and integration tests.
 | 7.0.0 | 2.0.0 | — | 3.1.1 | 6.8.* |
 | 8.0.0 | 2.0.0 | — | 4.2.0 | 7.0 |
 | 9.0.0 | 2.0.0 | — | 4.4.x | 7.2.x |
+| 10.0.0 | 2.0.0 | — | 4.4.x | 7.2.x |
+
+## Migrating to 10.0.0
+
+- **Target frameworks:** `net8.0` was removed (.NET 8 is out of official support) and
+  `net11.0` was added. Supported targets are `netstandard2.0`, `net10.0`, and `net11.0`.
+  Applications on .NET 8 or .NET 9 now resolve the `netstandard2.0` build. It works, but
+  `RabbitMQSink` does not implement `IAsyncDisposable` there: call `Dispose()` instead of
+  `DisposeAsync()`, or move to .NET 10 or later. The `netstandard2.0` build brings in
+  `Microsoft.Bcl.AsyncInterfaces` (>= 8.0.0) as a dependency.
+- **Dependency minimums:** `Microsoft.IO.RecyclableMemoryStream` now requires `>= 4.0.1`
+  (9.0.0 required 3.0.1). `RabbitMQ.Client` 7.2.2, `Serilog` 4.4.0 and
+  `Serilog.Formatting.Compact` 3.0.0 are unchanged from 9.0.0. The `netstandard2.0` build no longer references `System.Threading.Channels`
+  directly; it comes in through `RabbitMQ.Client` and `Serilog`, which both require
+  `>= 8.0.0` (9.0.0 required 10.0.11).
 
 ## Migrating to 9.0.0
 

@@ -44,8 +44,8 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
+            11.0.x
 
       - name: Restore dependencies
         run: dotnet restore
@@ -69,7 +69,7 @@ jobs:
       - name: Test solution [Debug]
         if: ${{ startsWith(matrix.os, 'ubuntu') }}
         run: |
-          dotnet test --framework net8.0 --no-restore --no-build --max-parallel-test-modules 1 --coverage --coverage-output-format cobertura --results-directory out/.coverage
+          dotnet test --framework net11.0 --no-restore --no-build --max-parallel-test-modules 1 --coverage --coverage-output-format cobertura --results-directory out/.coverage
           dotnet test --framework net10.0 --no-restore --no-build --max-parallel-test-modules 1 --coverage --coverage-output-format cobertura --results-directory out/.coverage
 
       - name: Test solution [Debug/Windows]

@@ -17,6 +17,17 @@
       "description": "GitHub Actions on their own PR.",
       "matchManagers": ["github-actions"],
       "groupName": "github-actions"
+    },
+    {
+      "description": "Dependencies of the shipped package are consumer minimum versions, kept deliberately low (see Directory.Packages.props). Hold updates for Dependency Dashboard approval. CVEs in them are still caught by scripts/check-vulnerable-packages.sh (CI gate + nightly).",
+      "matchPackageNames": [
+        "RabbitMQ.Client",
+        "Serilog",
+        "Serilog.Formatting.Compact",
+        "Microsoft.IO.RecyclableMemoryStream",
+        "Microsoft.Bcl.AsyncInterfaces"
+      ],
+      "dependencyDashboardApproval": true
     }
   ],
   "vulnerabilityAlerts": {

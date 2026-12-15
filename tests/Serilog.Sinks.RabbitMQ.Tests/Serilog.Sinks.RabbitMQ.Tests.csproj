@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net48;net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net48;net10.0;net11.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
@@ -11,6 +11,16 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="Shouldly" />
+  </ItemGroup>
+
+  <!--
+    Lift the System.Text.Json that Microsoft.Testing.Extensions.CodeCoverage pulls in
+    transitively (10.0.10) past CVE-2026-128145 / CVE-2026-136570 (fixed in 10.0.16 / 11.0.1).
+    Only net48 needs it: on net10.0/net11.0 the transitive package is pruned in favour of
+    the in-box System.Text.Json.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="System.Text.Json" />
   </ItemGroup>
 
   <ItemGroup>

@@ -59,7 +59,7 @@ public sealed class CustomSendMessageEvents : ISendMessageEvents
         return logEvent.Level switch
         {
             LogEventLevel.Error => "error",
-            _ => _defaultRoutingKey
+            _ => _defaultRoutingKey,
         };
     }
 }
