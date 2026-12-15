@@ -524,9 +524,10 @@ is in-box there.
 
 ### Dependency updates
 
-Shipped package dependencies keep their 9.0.0 minimum versions on purpose (`RabbitMQ.Client`
-7.2.2, `Serilog` 4.4.0, `Serilog.Formatting.Compact` 3.0.0,
-`Microsoft.IO.RecyclableMemoryStream` 3.0.1), so consumers are not forced to upgrade.
+Shipped package dependencies: `Microsoft.IO.RecyclableMemoryStream` 3.0.1 → 4.0.1, which
+raises the minimum version for consumers. The other shipped dependencies keep their 9.0.0
+minimum versions on purpose (`RabbitMQ.Client` 7.2.2, `Serilog` 4.4.0,
+`Serilog.Formatting.Compact` 3.0.0), so consumers are not forced to upgrade.
 Renovate now holds updates to them for Dependency Dashboard approval; CVEs in them still
 fail `scripts/check-vulnerable-packages.sh` (CI gate and nightly scan). New: `Microsoft.Bcl.AsyncInterfaces` 8.0.0 (`netstandard2.0` only, see
 above).

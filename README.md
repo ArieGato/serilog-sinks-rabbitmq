@@ -395,9 +395,9 @@ and integration tests.
   `RabbitMQSink` does not implement `IAsyncDisposable` there: call `Dispose()` instead of
   `DisposeAsync()`, or move to .NET 10 or later. The `netstandard2.0` build brings in
   `Microsoft.Bcl.AsyncInterfaces` (>= 8.0.0) as a dependency.
-- **Dependency minimums unchanged:** `RabbitMQ.Client` 7.2.2, `Serilog` 4.4.0,
-  `Serilog.Formatting.Compact` 3.0.0 and `Microsoft.IO.RecyclableMemoryStream` 3.0.1, as
-  in 9.0.0. The `netstandard2.0` build no longer references `System.Threading.Channels`
+- **Dependency minimums:** `Microsoft.IO.RecyclableMemoryStream` now requires `>= 4.0.1`
+  (9.0.0 required 3.0.1). `RabbitMQ.Client` 7.2.2, `Serilog` 4.4.0 and
+  `Serilog.Formatting.Compact` 3.0.0 are unchanged from 9.0.0. The `netstandard2.0` build no longer references `System.Threading.Channels`
   directly; it comes in through `RabbitMQ.Client` and `Serilog`, which both require
   `>= 8.0.0` (9.0.0 required 10.0.11).
 
