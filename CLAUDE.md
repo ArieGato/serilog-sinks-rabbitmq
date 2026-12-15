@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project shape
 
-A Serilog sink that publishes log events to RabbitMQ via `RabbitMQ.Client` v7. The package targets `netstandard2.0`, `net8.0`, and `net10.0` (see [Directory.Build.props](Directory.Build.props) and [src/Serilog.Sinks.RabbitMQ/Serilog.Sinks.RabbitMQ.csproj](src/Serilog.Sinks.RabbitMQ/Serilog.Sinks.RabbitMQ.csproj)). Test projects target `net48;net8.0;net10.0`.
+A Serilog sink that publishes log events to RabbitMQ via `RabbitMQ.Client` v7. The package targets `netstandard2.0`, `net10.0`, and `net11.0` (see [Directory.Build.props](Directory.Build.props) and [src/Serilog.Sinks.RabbitMQ/Serilog.Sinks.RabbitMQ.csproj](src/Serilog.Sinks.RabbitMQ/Serilog.Sinks.RabbitMQ.csproj)). Test projects target `net48;net10.0;net11.0`. Building needs the .NET 11 SDK.
 
 Solution file is the new `.slnx` format: [Serilog.Sinks.RabbitMQ.slnx](Serilog.Sinks.RabbitMQ.slnx).
 
@@ -53,14 +53,14 @@ Two RabbitMQ brokers come up via [docker-compose.yml](docker-compose.yml): `rabb
 dotnet restore && bash scripts/check-vulnerable-packages.sh
 ```
 
-`net48` tests are intentionally skipped on Linux CI — Microsoft.Testing.Platform runs the net48 test executable through Mono, which isn't available on the runners (or locally). Windows CI still validates net48. Locally, run net48 only on Windows or use `--framework net8.0|net10.0`.
+`net48` tests are intentionally skipped on Linux CI — Microsoft.Testing.Platform runs the net48 test executable through Mono, which isn't available on the runners (or locally). Windows CI still validates net48. Locally, run net48 only on Windows or use `--framework net10.0|net11.0`.
 
 ## Pre-commit checklist
 
 Before `git commit`:
 
 1. `dotnet build -c Release --no-restore` on all TFMs (catches net48 API mismatches that only surface at build time).
-2. Full unit test suite on **net10.0 AND net8.0** (no `--filter`; parallel-class races sometimes only show up in the full run).
+2. Full unit test suite on **net10.0 AND net11.0** (no `--filter`; parallel-class races sometimes only show up in the full run).
 3. `dotnet format --no-restore --verify-no-changes --severity warn` — CI gate.
 4. **Code coverage** on any method you added or modified in `src/` — see the `--coverage` command above. Zero uncovered lines/branches on new code.
 5. For integration-test-touching changes: run integration tests on net10.0 against the docker-compose brokers.
@@ -118,6 +118,7 @@ Almost everything except `RabbitMQSink`, `RabbitMQClientConfiguration`, `RabbitM
 ## Conventions to know before editing
 
 - **Central package management** is on. Add new packages to [Directory.Packages.props](Directory.Packages.props), not the individual csprojs. Multi-targeted packages stay single-versioned across TFMs (we removed the per-TFM `Microsoft.Extensions.ObjectPool` indirection in 9.0.0).
+- **Shipped dependency floors stay low.** `RabbitMQ.Client`, `Serilog`, `Serilog.Formatting.Compact`, `Microsoft.IO.RecyclableMemoryStream` and `Microsoft.Bcl.AsyncInterfaces` are consumer minimum versions, not "latest"; Renovate holds them for Dependency Dashboard approval (CVEs still fail `check-vulnerable-packages.sh`). Test/build-only packages track latest. `Microsoft.Bcl.AsyncInterfaces` must stay a direct `netstandard2.0` reference: .NET 8/9 apps load that build and nothing else brings it in.
 - **`<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`** is set globally. Test projects suppress `CS1591;SA1600` so doc-comment warnings don't apply to tests, but they apply to `src/`.
 - **StyleCop** runs with `documentInternalElements: false` (see [stylecop.json](stylecop.json)) — internal members do not need XML docs in general, but interface implementations exposed via `InternalsVisibleTo` are still flagged. Use `/// <inheritdoc />` rather than re-documenting the interface.
 - **CodeQL `cs/catch-of-all-exceptions`** is configured as `note` severity. The one accepted suppression is on `RabbitMQChannelPool.WarmUpAsync` — broad catch is intentional so transient broker errors don't take the sink down. New broad catches need a similar justification.

@@ -12,8 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-internal sealed record SizeBucket(string Name, int MinBytes, int MaxBytes, double Weight);
-
 internal sealed class SizeMix
 {
     public static readonly SizeMix Default = new(

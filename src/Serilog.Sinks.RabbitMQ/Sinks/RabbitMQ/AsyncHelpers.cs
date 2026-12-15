@@ -93,11 +93,11 @@ internal static class AsyncHelpers
         /// <summary>
         /// When overridden in a derived class, dispatches an asynchronous message to a synchronization context.
         /// </summary>
-        /// <param name="function">Callback function</param>
+        /// <param name="d">Callback function</param>
         /// <param name="state">Callback state</param>
-        public override void Post(SendOrPostCallback function, object? state)
+        public override void Post(SendOrPostCallback d, object? state)
         {
-            _items.Enqueue(Tuple.Create(function, state));
+            _items.Enqueue(Tuple.Create(d, state));
             _workItemsWaiting.Set();
         }
 
@@ -147,9 +147,9 @@ internal static class AsyncHelpers
         /// <summary>
         /// When overridden in a derived class, dispatches a synchronous message to a synchronization context.
         /// </summary>
-        /// <param name="function">Callback function</param>
+        /// <param name="d">Callback function</param>
         /// <param name="state">Callback state</param>
-        public override void Send(SendOrPostCallback function, object? state) =>
+        public override void Send(SendOrPostCallback d, object? state) =>
             throw new NotSupportedException("Cannot send to same thread");
 
         /// <summary>

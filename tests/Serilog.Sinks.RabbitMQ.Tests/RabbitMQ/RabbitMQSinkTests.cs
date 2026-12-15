@@ -61,9 +61,11 @@ public class RabbitMQSinkTests
     public async Task EmitBatchAsync_ShouldPublishMessages()
     {
         // Arrange
-        IReadOnlyCollection<LogEvent> logEvents = [
+        IReadOnlyCollection<LogEvent> logEvents =
+        [
             new LogEvent(DateTimeOffset.Now, LogEventLevel.Information, null, new MessageTemplate("some-message-1", []), []),
-            new LogEvent(DateTimeOffset.Now, LogEventLevel.Information, null, new MessageTemplate("some-message-2", []), [])];
+            new LogEvent(DateTimeOffset.Now, LogEventLevel.Information, null, new MessageTemplate("some-message-2", []), []),
+        ];
 
         var textFormatter = Substitute.For<ITextFormatter>();
         textFormatter
@@ -499,7 +501,7 @@ public class RabbitMQSinkTests
         Should.Throw<InvalidOperationException>(() => sut.Emit(LogEventBuilder.Create().Build()));
     }
 
-#if NET8_0_OR_GREATER
+#if NET10_0_OR_GREATER
     [Fact]
     public async Task DisposeAsync_DisposesRabbitMQClient()
     {

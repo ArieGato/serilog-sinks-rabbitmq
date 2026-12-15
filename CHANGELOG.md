@@ -478,7 +478,67 @@ renamed to `channelCount`. Update appsettings JSON / `App.config` keys from `max
 
 ## Unreleased
 
+### Breaking: dropped `net8.0`, added `net11.0`
+
+.NET 8 is out of official support. The package now targets `netstandard2.0`, `net10.0`
+and `net11.0`; the test projects target `net48`, `net10.0` and `net11.0`. .NET 8 and .NET 9
+applications now fall back to the `netstandard2.0` build, which has no `IAsyncDisposable`
+on `RabbitMQSink`. That build now declares a direct `Microsoft.Bcl.AsyncInterfaces`
+(>= 8.0.0) dependency: its assembly references it, and on .NET 8/9 nothing else brings it
+in (`RabbitMQ.Client`'s `net8.0` dependency group does not), so without it the sink failed
+at construction with `FileNotFoundException`. `MinVerMinimumMajorMinor` moves to `10.0`,
+so untagged builds and prereleases are versioned 10.0.x.
+
+Building the repository now needs the .NET 11 SDK (`global.json` sets
+`"sdk": { "version": "11.0.100", "rollForward": "latestFeature" }`); CI workflows install
+`10.0.x` + `11.0.x` (tests, Trivy, nightly vulnerability scan) or `11.0.x` (CodeQL,
+publish). See [Migrating to 10.0.0](README.md#migrating-to-1000).
+
+### Security: `System.Text.Json` CVE-2026-128145 / CVE-2026-136570
+
+`System.Text.Json` 10.0.0–10.0.15 and 11.0.0 carry two high-severity denial-of-service
+advisories ([GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg),
+[GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89)), which failed
+restore (`NU1903` as error) in both test projects. The central version moves to 11.0.1,
+and the unit test project now references `System.Text.Json` directly, because
+`Microsoft.Testing.Extensions.CodeCoverage` 18.12.0 still pulls 10.0.10 transitively.
+The shipped package does not depend on `System.Text.Json`.
+
+### StyleCop.Analyzers 1.3
+
+`StyleCop.Analyzers` 1.1.118 → 1.3.180 adds new or extended rule coverage: SA1315 is new,
+and SA1402, SA1413 and SA1500 now also fire on records, switch expressions and collection
+expressions. Fixed: `AsyncHelpers` `Post`/`Send` parameter renamed
+to the inherited name `d`; `SizeBucket` moved to its own file in `LoadTestSample`; trailing
+commas and collection-expression layout in a sample and a test.
+
+### Removed direct `System.Threading.Channels` dependency (`netstandard2.0`)
+
+The `netstandard2.0` build no longer references `System.Threading.Channels` directly; it
+comes in transitively through `RabbitMQ.Client` and `Serilog`, which both require `>= 8.0.0`. Previously the
+package required 10.0.11 there, forcing `netstandard2.0` consumers (e.g. .NET Framework)
+onto that version. With `net8.0` gone, .NET 8/9 apps also use the `netstandard2.0` build,
+so a low floor matters for them too: the 11.x packages would raise "doesn't support
+net8.0" warnings in their builds. The `net10.0` / `net11.0` builds are unaffected: the API
+is in-box there.
+
 ### Dependency updates
+
+Shipped package dependencies keep their 9.0.0 minimum versions on purpose (`RabbitMQ.Client`
+7.2.2, `Serilog` 4.4.0, `Serilog.Formatting.Compact` 3.0.0,
+`Microsoft.IO.RecyclableMemoryStream` 3.0.1), so consumers are not forced to upgrade.
+Renovate now holds updates to them for Dependency Dashboard approval; CVEs in them still
+fail `scripts/check-vulnerable-packages.sh` (CI gate and nightly scan). New: `Microsoft.Bcl.AsyncInterfaces` 8.0.0 (`netstandard2.0` only, see
+above).
+
+Build/test-only dependencies, all on latest stable: `MinVer` 7.0.0 → 8.0.0, `Microsoft.Extensions.Configuration.*` 10.0.11 → 11.0.1,
+`System.Text.Json` 10.0.11 → 11.0.1, `Microsoft.Testing.Extensions.CodeCoverage` 18.10.0 →
+18.12.0, `Serilog.Settings.AppSettings` 3.0.0 → 3.1.0, `Serilog.Settings.Configuration`
+10.0.1 → 11.0.1, `Serilog.Sinks.Console` 6.1.1 → 6.1.2, `Serilog.Sinks.File` 7.0.0 → 8.0.0,
+`StyleCop.Analyzers` 1.1.118 → 1.3.180, `Testcontainers.RabbitMq` 4.14.0 → 4.17.0,
+`xunit.v3` 4.0.0 → 4.0.4.
+
+### Earlier dependency updates
 
 Shipped package dependencies:
 

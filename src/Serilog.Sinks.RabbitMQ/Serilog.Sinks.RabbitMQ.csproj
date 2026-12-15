@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
     <PackageTags>serilog;logging;rabbitmq</PackageTags>
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -14,10 +14,10 @@
   <!--
     FEATURE_ASYNCDISPOSABLE: gate for the public IAsyncDisposable surface on RabbitMQSink.
     Mirrors the pattern used in Serilog itself — the type is in-box on net6.0+, so we
-    expose it on the .NET 8/10 TFMs only and leave the netstandard2.0 build sync-dispose
+    expose it on the .NET 10/11 TFMs only and leave the netstandard2.0 build sync-dispose
     only to avoid taking on a Microsoft.Bcl.AsyncInterfaces polyfill in the public API.
   -->
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'net10.0'">
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0' Or '$(TargetFramework)' == 'net11.0'">
     <DefineConstants>$(DefineConstants);FEATURE_ASYNCDISPOSABLE</DefineConstants>
   </PropertyGroup>
 
@@ -30,12 +30,21 @@
   </ItemGroup>
 
   <!--
-    System.Threading.Channels is in-box from net5.0 onward. For netstandard2.0 it ships
-    as a NuGet package; we currently pick it up transitively via RabbitMQ.Client but
-    declare it explicitly so we do not silently break if that dependency changes.
+    System.Threading.Channels is in-box from net5.0 onward. For netstandard2.0 it comes in
+    transitively via RabbitMQ.Client and Serilog (both >= 8.0.0), deliberately without a
+    direct reference so consumers get their minimum version instead of whatever version we
+    would have pinned. If both ever drop it, the netstandard2.0 build fails to compile
+    (RabbitMQChannelPool uses Channel<T>), so this cannot break silently.
+
+    Microsoft.Bcl.AsyncInterfaces is different and must stay a direct reference: the
+    netstandard2.0 assembly references it (IAsyncEnumerable / ValueTask-based APIs), and it
+    is NOT in-box on .NET Core. With no net8.0/net9.0 target, .NET 8/9 apps load the
+    netstandard2.0 build but resolve RabbitMQ.Client's net8.0 dependency group, which does
+    not include it, so without this reference they fail at sink construction with
+    FileNotFoundException: Microsoft.Bcl.AsyncInterfaces. 8.0.0 matches RabbitMQ.Client's floor.
   -->
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
-    <PackageReference Include="System.Threading.Channels" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" />
   </ItemGroup>
 
   <ItemGroup>
