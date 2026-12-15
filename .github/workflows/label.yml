@@ -11,6 +11,12 @@ on:
     types:
       - opened        # when PR is opened
 
+# pull_request_target gets a token with write access by default; the labeler only
+# needs to read the repo and add labels to the PR. It never checks out or runs PR code.
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   label:
     runs-on: ubuntu-26.04
